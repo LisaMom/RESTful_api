@@ -1,9 +1,11 @@
 package kh.edu.istad.restdemo.domain;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.DialectOverride;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -12,22 +14,34 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Entity
+@Table(name = "employees")
 
 public class Employee {
-    private static int nextId = 1;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Integer id;
+    @Column(
+            nullable = false
+           )
     private String name;
+    @Column(
+            nullable = false,
+            unique = true
+    )
     private String email;
+    @Column(
+            nullable = false,
+            check = @CheckConstraint(
+                    constraint = "salary > 0"
+            ),
+            precision = 10,
+            scale = 2
+    )
     private BigDecimal salary;
     private LocalDate hireDate;
     private Boolean isActive;
 
-    public Employee(Boolean isActive, LocalDate hireDate, BigDecimal salary, String email, String name) {
-        this.isActive = Boolean.TRUE;
-        this.hireDate = hireDate;
-        this.salary = salary;
-        this.email = email;
-        this.name = name;
-        this.id = nextId++;
-    }
 }

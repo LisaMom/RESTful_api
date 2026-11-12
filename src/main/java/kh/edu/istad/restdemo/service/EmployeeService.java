@@ -16,14 +16,11 @@ public interface EmployeeService {
 
     EmployeeResponse createEmployee(CreateEmployeeRequest request);
 
+    List<EmployeeResponse> searchEmployee(String employee);
+
     EmployeeResponse patchEmployee(
             Integer id,
             PatchEmployeeRequest request
-    );
-
-    EmployeeResponse updateEmployee(
-            Integer id,
-            UpdateEmployeeRequest request
     );
 
     void deleteEmployee(Integer id);

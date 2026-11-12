@@ -5,6 +5,7 @@ import kh.edu.istad.restdemo.dto.CreateEmployeeRequest;
 import kh.edu.istad.restdemo.dto.EmployeeResponse;
 import kh.edu.istad.restdemo.dto.PatchEmployeeRequest;
 import kh.edu.istad.restdemo.dto.UpdateEmployeeRequest;
+import kh.edu.istad.restdemo.mapper.EmployeeMapper;
 import kh.edu.istad.restdemo.repository.EmployeeRepository;
 import kh.edu.istad.restdemo.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
@@ -16,212 +17,88 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-
 public class EmployeeServiceImpl implements EmployeeService {
-    private final EmployeeRepository repository;
 
+    private final EmployeeRepository repository;
+    private final EmployeeMapper mapper;
+    // Removed emailValidator
 
     @Override
     public List<EmployeeResponse> getAll() {
-        return repository.getEmployees()
+        List<Employee> employees = repository.findAll();
+        return employees.stream()
+                .map(mapper::toReponse)
+                .toList();
+    }
+    @Override
+    public List<EmployeeResponse> searchByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name must not be blank");
+        }
+
+        return repository.findByNameContainingIgnoreCase(name)
                 .stream()
-                .map(emp -> new EmployeeResponse(
-                        emp.getId(),
-                        emp.getName(),
-                        emp.getEmail(),
-                        emp.getSalary(),
-                        emp.getHireDate().atStartOfDay(),
-                        emp.getIsActive()
-                ))
+                .map(mapper::toReponse)
                 .toList();
     }
     @Override
     public EmployeeResponse getEmployeeById(Integer id) {
-
-        Employee emp = repository.getEmployees()
-                .stream()
-                .filter(employee -> employee.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Employee with id: %d not found".formatted(id)
-                        )
+        Employee foundEmployee = repository.findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found")
                 );
-
-        return new EmployeeResponse(
-                emp.getId(),
-                emp.getName(),
-                emp.getEmail(),
-                emp.getSalary(),
-                emp.getHireDate().atStartOfDay(),
-                emp.getIsActive()
-        );
-    }
-
-
-
-    @Override
-    public EmployeeResponse createEmployee(
-            CreateEmployeeRequest employeeRequest
-    ) {
-
-        if (checkIfEmailExists(employeeRequest.email())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email already exists"
-            );
-        }
-
-        Employee employee = new Employee(
-                true,
-                employeeRequest.hireDate().toLocalDate(),
-                employeeRequest.salary(),
-                employeeRequest.email(),
-                employeeRequest.name()
-        );
-
-        repository.getEmployees().add(employee);
-
-        return new EmployeeResponse(
-                employee.getId(),
-                employee.getName(),
-                employee.getEmail(),
-                employee.getSalary(),
-                employee.getHireDate().atStartOfDay(),
-                employee.getIsActive()
-        );
+        return mapper.toReponse(foundEmployee);
     }
 
     @Override
-    public EmployeeResponse patchEmployee(
-            Integer id,
-            PatchEmployeeRequest request
-    ) {
-        Employee emp = repository.findEmployeeById(id);
-
-        if (emp == null) {
+    public EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest) {
+        if (repository.existsByEmail(employeeRequest.email())) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Employee with id: %d not found".formatted(id)
+                    HttpStatus.CONFLICT, "Email already exists"
             );
         }
+
+        Employee employee = mapper.fromCreateEmployeeRequest(employeeRequest);
+        employee.setIsActive(Boolean.TRUE);
+        repository.save(employee);
+        return mapper.toReponse(employee);
+    }
+
+    @Override
+    public List<EmployeeResponse> searchEmployee(String employee) {
+        List<Employee> employees = repository
+                .findByNameContainingIgnoreCase(employee);
+
+        return employees
+                .stream()
+                .map(mapper::toReponse)
+                .toList();
+    }
+
+    @Override
+    public EmployeeResponse patchEmployee(Integer id, PatchEmployeeRequest request) {
+        Employee employee = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Employee not found"));
 
         if (request.email() != null
-                && !request.email().equalsIgnoreCase(emp.getEmail())
-                && checkIfEmailExists(request.email())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email already exists"
-            );
+                && !request.email().equalsIgnoreCase(employee.getEmail())
+                && repository.existsByEmail(request.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
-        if (request.name() != null) {
-            emp.setName(request.name());
-        }
-
-        if (request.email() != null) {
-            emp.setEmail(request.email());
-        }
-
-        if (request.salary() != null) {
-            emp.setSalary(request.salary());
-        }
-
-        if (request.hireDate() != null) {
-            emp.setHireDate(request.hireDate().toLocalDate());
-        }
-
-        if (request.isActive() != null) {
-            emp.setIsActive(request.isActive());
-        }
-
-        return toEmployeeResponse(emp);
-    }
-    @Override
-    public EmployeeResponse updateEmployee(
-            Integer id,
-            UpdateEmployeeRequest request
-    ) {
-
-        Employee emp = repository.findEmployeeById(id);
-
-        if (emp == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Employee with id: %d not found".formatted(id)
-            );
-        }
-
-        if (!emp.getEmail().equalsIgnoreCase(request.email())
-                && checkIfEmailExists(request.email())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email already exists"
-            );
-        }
-
-        emp.setName(request.name());
-        emp.setEmail(request.email());
-        emp.setSalary(request.salary());
-        emp.setHireDate(request.hireDate().toLocalDate());
-        emp.setIsActive(request.isActive());
-
-        return toEmployeeResponse(emp);
-    }
-
-    private EmployeeResponse toEmployeeResponse(Employee emp) {
-        return new EmployeeResponse(
-                emp.getId(),
-                emp.getName(),
-                emp.getEmail(),
-                emp.getSalary(),
-                emp.getHireDate().atStartOfDay(),
-                emp.getIsActive()
-        );
+        mapper.patchEmployee(request, employee);
+        return mapper.toReponse(repository.save(employee));
     }
 
     @Override
     public void deleteEmployee(Integer id) {
-
-        boolean deleted = repository.deleteEmployeeById(id);
-
-        if (!deleted) {
+        if (!repository.existsById(id)) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Employee with id: %d not found".formatted(id)
+                    HttpStatus.NOT_FOUND, "Employee with id " + id + " not found"
             );
         }
+        repository.deleteById(id);
     }
 
-
-
-    @Override
-    public List<EmployeeResponse> searchByName(String name) {
-
-        if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Name must not be blank"
-            );
-        }
-
-        return repository.getEmployees()
-                .stream()
-                .filter(emp -> emp.getName()
-                        .toLowerCase()
-                        .contains(name.toLowerCase()))
-                .map(this::toEmployeeResponse)
-                .toList();
-    }
-
-
-
-    private boolean checkIfEmailExists(String email) {
-        return repository.getEmployees()
-                .stream()
-                .anyMatch(emp -> emp.getEmail().equals(email));
-    }
 }

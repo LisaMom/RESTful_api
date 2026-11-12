@@ -1,13 +1,10 @@
 
 package kh.edu.istad.restdemo.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record CreateEmployeeRequest(
@@ -25,7 +22,8 @@ public record CreateEmployeeRequest(
         BigDecimal salary,
 
         @NotNull(message = "Hire date must not be null")
-        LocalDateTime hireDate
+        @PastOrPresent(message = "Hire date must be in the past or present")
+        LocalDate hireDate
 
 ) {
 }

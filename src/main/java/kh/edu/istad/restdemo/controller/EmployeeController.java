@@ -40,13 +40,6 @@ public class EmployeeController {
         return employeeService.createEmployee(request);
     }
 
-    @PutMapping("/{id}")
-    public EmployeeResponse updateEmployee(
-            @PathVariable Integer id,
-            @Valid @RequestBody UpdateEmployeeRequest request
-    ) {
-        return employeeService.updateEmployee(id, request);
-    }
     @PatchMapping("/{id}")
     public EmployeeResponse patchEmployee(
             @PathVariable Integer id,
@@ -58,12 +51,13 @@ public class EmployeeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEmployee(@PathVariable Integer id) {
+
         employeeService.deleteEmployee(id);
     }
 
     @GetMapping("/search")
     public List<EmployeeResponse> searchByName(
-            @RequestParam String name
+            @RequestParam(name = "employee") String name
     ) {
         return employeeService.searchByName(name);
     }
