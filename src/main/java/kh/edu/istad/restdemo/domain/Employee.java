@@ -44,4 +44,7 @@ public class Employee {
     private LocalDate hireDate;
     private Boolean isActive;
 
+    @ManyToOne
+    private Department department;
+
 }
