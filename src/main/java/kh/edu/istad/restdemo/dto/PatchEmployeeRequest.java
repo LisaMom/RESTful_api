@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public record PatchEmployeeRequest(
 
@@ -20,7 +20,7 @@ public record PatchEmployeeRequest(
         @Positive(message = "Salary must be greater than 0")
         BigDecimal salary,
 
-        LocalDateTime hireDate,
+        LocalDate hireDate,
 
         Boolean isActive
 

@@ -9,6 +9,7 @@ import org.hibernate.annotations.DialectOverride;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -20,9 +21,9 @@ import java.time.LocalDate;
 public class Employee {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
 
-    private Integer id;
+    private UUID id;
     @Column(
             nullable = false
            )
@@ -45,6 +46,7 @@ public class Employee {
     private Boolean isActive;
 
     @ManyToOne
+    @JoinColumn(name = "department_id")
     private Department department;
 
 }

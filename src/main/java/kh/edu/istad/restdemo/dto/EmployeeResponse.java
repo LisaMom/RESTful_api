@@ -1,14 +1,17 @@
 package kh.edu.istad.restdemo.dto;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.UUID;
 
 public record EmployeeResponse(
-        Integer id,
+        UUID id,
         String name,
         String email,
         BigDecimal salary,
-        LocalDateTime hireDate,
-        Boolean isActive
+        LocalDate hireDate,
+        Boolean isActive,
+        DepartmentInfo department
 ) {
+    public record DepartmentInfo(UUID id, String name) {}
 }

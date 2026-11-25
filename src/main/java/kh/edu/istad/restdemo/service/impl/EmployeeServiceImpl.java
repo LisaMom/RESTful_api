@@ -1,11 +1,13 @@
 package kh.edu.istad.restdemo.service.impl;
 
+import kh.edu.istad.restdemo.domain.Department;
 import kh.edu.istad.restdemo.domain.Employee;
 import kh.edu.istad.restdemo.dto.CreateEmployeeRequest;
 import kh.edu.istad.restdemo.dto.EmployeeResponse;
 import kh.edu.istad.restdemo.dto.PatchEmployeeRequest;
-import kh.edu.istad.restdemo.dto.UpdateEmployeeRequest;
+import kh.edu.istad.restdemo.dto.TransferRequest;
 import kh.edu.istad.restdemo.mapper.EmployeeMapper;
+import kh.edu.istad.restdemo.repository.DepartmentRepository;
 import kh.edu.istad.restdemo.repository.EmployeeRepository;
 import kh.edu.istad.restdemo.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
@@ -14,91 +16,120 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
 
-    private final EmployeeRepository repository;
+    private final EmployeeRepository employeeRepository;
+    private final DepartmentRepository departmentRepository;
     private final EmployeeMapper mapper;
-    // Removed emailValidator
+
+    // ─── Helper ──────────────────────────────────────────────────────────────
+
+    private Employee findEmployeeOrThrow(UUID id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Employee not found with id: " + id));
+    }
+
+    // ─── Req: Get All ────────────────────────────────────────────────────────
 
     @Override
     public List<EmployeeResponse> getAll() {
-        List<Employee> employees = repository.findAll();
-        return employees.stream()
-                .map(mapper::toReponse)
-                .toList();
-    }
-    @Override
-    public List<EmployeeResponse> searchByName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name must not be blank");
-        }
-
-        return repository.findByNameContainingIgnoreCase(name)
+        return employeeRepository.findAll()
                 .stream()
                 .map(mapper::toReponse)
                 .toList();
     }
+
+    // ─── Req 2: Get by ID (includes department info via mapper) ───────────────
+
     @Override
-    public EmployeeResponse getEmployeeById(Integer id) {
-        Employee foundEmployee = repository.findById(id)
-                .orElseThrow(
-                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found")
-                );
-        return mapper.toReponse(foundEmployee);
+    public EmployeeResponse getEmployeeById(UUID id) {
+        return mapper.toReponse(findEmployeeOrThrow(id));
     }
 
-    @Override
-    public EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest) {
-        if (repository.existsByEmail(employeeRequest.email())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists"
-            );
-        }
+    // ─── Create ──────────────────────────────────────────────────────────────
 
-        Employee employee = mapper.fromCreateEmployeeRequest(employeeRequest);
+    @Override
+    public EmployeeResponse createEmployee(CreateEmployeeRequest request) {
+        if (employeeRepository.existsByEmail(request.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+        }
+        Employee employee = mapper.fromCreateEmployeeRequest(request);
         employee.setIsActive(Boolean.TRUE);
-        repository.save(employee);
-        return mapper.toReponse(employee);
+
+        if (request.departmentId() != null) {
+            Department department = departmentRepository.findById(request.departmentId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Department not found with id: " + request.departmentId()));
+            employee.setDepartment(department);
+        }
+
+        return mapper.toReponse(employeeRepository.save(employee));
     }
 
-    @Override
-    public List<EmployeeResponse> searchEmployee(String employee) {
-        List<Employee> employees = repository
-                .findByNameContainingIgnoreCase(employee);
-
-        return employees
-                .stream()
-                .map(mapper::toReponse)
-                .toList();
-    }
+    // ─── Patch ───────────────────────────────────────────────────────────────
 
     @Override
-    public EmployeeResponse patchEmployee(Integer id, PatchEmployeeRequest request) {
-        Employee employee = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Employee not found"));
+    public EmployeeResponse patchEmployee(UUID id, PatchEmployeeRequest request) {
+        Employee employee = findEmployeeOrThrow(id);
 
         if (request.email() != null
                 && !request.email().equalsIgnoreCase(employee.getEmail())
-                && repository.existsByEmail(request.email())) {
+                && employeeRepository.existsByEmail(request.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
         mapper.patchEmployee(request, employee);
-        return mapper.toReponse(repository.save(employee));
+        return mapper.toReponse(employeeRepository.save(employee));
     }
+
+    // ─── Delete ──────────────────────────────────────────────────────────────
 
     @Override
-    public void deleteEmployee(Integer id) {
-        if (!repository.existsById(id)) {
+    public void deleteEmployee(UUID id) {
+        if (!employeeRepository.existsById(id)) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Employee with id " + id + " not found"
-            );
+                    HttpStatus.NOT_FOUND, "Employee with id " + id + " not found");
         }
-        repository.deleteById(id);
+        employeeRepository.deleteById(id);
     }
 
+    // ─── Req 1: Search by name OR email ──────────────────────────────────────
+
+    @Override
+    public List<EmployeeResponse> searchByKeyword(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Keyword must not be blank");
+        }
+        return employeeRepository
+                .findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword, keyword)
+                .stream()
+                .map(mapper::toReponse)
+                .toList();
+    }
+
+    // ─── Req 4: Transfer employee ─────────────────────────────────────────────
+
+    @Override
+    public EmployeeResponse transferEmployee(UUID employeeId, TransferRequest request) {
+        Employee employee = findEmployeeOrThrow(employeeId);
+
+        Department targetDept = departmentRepository.findById(request.departmentId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Department not found with id: " + request.departmentId()));
+
+        if (!targetDept.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot transfer to an inactive department");
+        }
+
+        employee.setDepartment(targetDept);
+        return mapper.toReponse(employeeRepository.save(employee));
+    }
 }

@@ -1,7 +1,6 @@
 package kh.edu.istad.restdemo.domain;
 
 import jakarta.persistence.*;
-import kh.edu.istad.restdemo.dto.EmployeeResponse;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,12 +16,14 @@ import java.util.UUID;
 @Entity
 @Table(name = "departments")
 public class Department {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
     private String name;
     private boolean isActive;
 
-    @OneToMany
+    @OneToMany(mappedBy = "department")
     private List<Employee> employees;
 }

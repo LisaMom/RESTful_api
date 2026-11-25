@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record CreateEmployeeRequest(
 
@@ -23,7 +23,8 @@ public record CreateEmployeeRequest(
 
         @NotNull(message = "Hire date must not be null")
         @PastOrPresent(message = "Hire date must be in the past or present")
-        LocalDate hireDate
+        LocalDate hireDate,
 
+        UUID departmentId
 ) {
 }

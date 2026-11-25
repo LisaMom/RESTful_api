@@ -1,29 +1,29 @@
-
 package kh.edu.istad.restdemo.service;
 
 import kh.edu.istad.restdemo.dto.CreateEmployeeRequest;
 import kh.edu.istad.restdemo.dto.EmployeeResponse;
 import kh.edu.istad.restdemo.dto.PatchEmployeeRequest;
-import kh.edu.istad.restdemo.dto.UpdateEmployeeRequest;
+import kh.edu.istad.restdemo.dto.TransferRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface EmployeeService {
 
     List<EmployeeResponse> getAll();
 
-    EmployeeResponse getEmployeeById(Integer id);
+    // Req 2: detail with department info
+    EmployeeResponse getEmployeeById(UUID id);
 
     EmployeeResponse createEmployee(CreateEmployeeRequest request);
 
-    List<EmployeeResponse> searchEmployee(String employee);
+    EmployeeResponse patchEmployee(UUID id, PatchEmployeeRequest request);
 
-    EmployeeResponse patchEmployee(
-            Integer id,
-            PatchEmployeeRequest request
-    );
+    void deleteEmployee(UUID id);
 
-    void deleteEmployee(Integer id);
+    // Req 1: search by name OR email, case-insensitive partial
+    List<EmployeeResponse> searchByKeyword(String keyword);
 
-    List<EmployeeResponse> searchByName(String name);
+    // Req 4: transfer employee to another department
+    EmployeeResponse transferEmployee(UUID employeeId, TransferRequest request);
 }

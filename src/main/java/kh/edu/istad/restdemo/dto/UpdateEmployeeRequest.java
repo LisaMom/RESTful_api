@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public record UpdateEmployeeRequest(
 
@@ -25,7 +25,7 @@ public record UpdateEmployeeRequest(
         BigDecimal salary,
 
         @NotNull(message = "Hire date must not be null")
-        LocalDateTime hireDate,
+        LocalDate hireDate,
 
         @NotNull(message = "Active status must not be null")
         Boolean isActive
