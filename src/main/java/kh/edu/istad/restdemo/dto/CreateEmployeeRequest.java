@@ -1,6 +1,7 @@
 
 package kh.edu.istad.restdemo.dto;
 
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -12,6 +13,9 @@ public record CreateEmployeeRequest(
         @NotBlank(message = "Name must not be blank")
         @Size(min = 2, max = 100)
         String name,
+
+        @Nullable
+        String profileUrl,
 
         @NotBlank(message = "Email must not be blank")
         @Email(message = "Invalid email format")

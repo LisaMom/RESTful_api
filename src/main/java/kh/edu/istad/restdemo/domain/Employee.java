@@ -24,6 +24,10 @@ public class Employee {
     @GeneratedValue(strategy = GenerationType.UUID)
 
     private UUID id;
+
+    @Column(name ="user_profile")
+    private String profileUrl;
+
     @Column(
             nullable = false
            )
@@ -48,5 +52,6 @@ public class Employee {
     @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
+
 
 }

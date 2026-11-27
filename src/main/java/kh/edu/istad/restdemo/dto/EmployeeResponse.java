@@ -7,6 +7,7 @@ import java.util.UUID;
 public record EmployeeResponse(
         UUID id,
         String name,
+        String profileUrl,
         String email,
         BigDecimal salary,
         LocalDate hireDate,

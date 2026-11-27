@@ -34,6 +34,7 @@ public class DataInitializer implements CommandLineRunner {
             // Seed Employees
             Employee emp1 = new Employee(
                     null,
+                    null,
                     "John Doe",
                     "john.doe@example.com",
                     new BigDecimal("1500.00"),
@@ -44,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Employee emp2 = new Employee(
                     null,
+                    "https://i.pinimg.com/736x/2b/97/23/2b97231b833f3e9b39fa000f7377e11a.jpg",
                     "Jane Smith",
                     "jane.smith@example.com",
                     new BigDecimal("2200.00"),
@@ -54,6 +56,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Employee emp3 = new Employee(
                     null,
+                    null,
                     "Bob Johnson",
                     "bob.johnson@example.com",
                     new BigDecimal("950.00"),
@@ -63,6 +66,7 @@ public class DataInitializer implements CommandLineRunner {
             );
 
             Employee emp4 = new Employee(
+                    null,
                     null,
                     "Alice Brown",
                     "alice.brown@example.com",
