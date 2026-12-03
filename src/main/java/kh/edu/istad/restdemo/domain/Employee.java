@@ -28,6 +28,8 @@ public class Employee {
     @Column(name ="user_profile")
     private String profileUrl;
 
+    private String thumbnailUrl;
+
     @Column(
             nullable = false
            )

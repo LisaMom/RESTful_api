@@ -31,10 +31,11 @@ public class DataInitializer implements CommandLineRunner {
             hr = departmentRepository.save(hr);
             marketing = departmentRepository.save(marketing);
 
-            // Seed Employees
+
             Employee emp1 = new Employee(
                     null,
                     null,
+                    "EMP001",
                     "John Doe",
                     "john.doe@example.com",
                     new BigDecimal("1500.00"),
@@ -46,6 +47,7 @@ public class DataInitializer implements CommandLineRunner {
             Employee emp2 = new Employee(
                     null,
                     "https://i.pinimg.com/736x/2b/97/23/2b97231b833f3e9b39fa000f7377e11a.jpg",
+                    "EMP002",
                     "Jane Smith",
                     "jane.smith@example.com",
                     new BigDecimal("2200.00"),
@@ -57,6 +59,7 @@ public class DataInitializer implements CommandLineRunner {
             Employee emp3 = new Employee(
                     null,
                     null,
+                    "EMP003",
                     "Bob Johnson",
                     "bob.johnson@example.com",
                     new BigDecimal("950.00"),
@@ -68,6 +71,7 @@ public class DataInitializer implements CommandLineRunner {
             Employee emp4 = new Employee(
                     null,
                     null,
+                    "EMP004",
                     "Alice Brown",
                     "alice.brown@example.com",
                     new BigDecimal("1800.00"),
@@ -75,6 +79,7 @@ public class DataInitializer implements CommandLineRunner {
                     Boolean.TRUE,
                     hr
             );
+
 
             employeeRepository.saveAll(List.of(emp1, emp2, emp3, emp4));
             System.out.println(">>> Sample test data initialized successfully!");
