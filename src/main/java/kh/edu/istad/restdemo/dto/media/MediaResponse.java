@@ -2,10 +2,9 @@
 package kh.edu.istad.restdemo.dto.media;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 public record MediaResponse(
-        UUID id,
+        Long id,
         String fileName,
         String contentType,
         Long size,

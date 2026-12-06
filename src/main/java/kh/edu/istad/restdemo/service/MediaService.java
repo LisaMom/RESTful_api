@@ -8,22 +8,23 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.UUID;
 
 public interface MediaService {
+
+    MediaResponse createMedia(MediaRequest request);
 
     MediaResponse getMediaByName(String name);
 
     Page<MediaResponse> findAllMedia(Pageable pageable);
 
-    MediaResponse getMediaById(UUID id);
+    MediaResponse getMediaById(Long id);
 
     MediaResponse uploadMediaSingle(MultipartFile file);
 
     List<MediaResponse> uploadMediaMulti(List<MultipartFile> files);
 
-    MediaResponse updateMediaById(UUID id, MediaRequest request);
+    MediaResponse updateMediaById(Long id, MediaRequest request);
 
-    void deleteMediaById(UUID id);
+    void deleteMediaById(Long id);
 
 }

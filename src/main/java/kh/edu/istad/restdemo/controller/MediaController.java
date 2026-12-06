@@ -1,6 +1,7 @@
 
 package kh.edu.istad.restdemo.controller;
 
+import jakarta.validation.Valid;
 import kh.edu.istad.restdemo.dto.media.MediaRequest;
 import kh.edu.istad.restdemo.dto.media.MediaResponse;
 import kh.edu.istad.restdemo.service.MediaService;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +26,15 @@ import java.util.UUID;
 public class MediaController {
 
     private final MediaService mediaService;
+
+    // CREATE MEDIA RECORD (JSON)
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public MediaResponse createMedia(
+            @Valid @RequestBody MediaRequest request
+    ) {
+        return mediaService.createMedia(request);
+    }
 
     // GET ALL WITH PAGINATION
     @GetMapping
@@ -50,7 +59,7 @@ public class MediaController {
     // GET BY ID
     @GetMapping("/{id}")
     public MediaResponse getMediaById(
-            @PathVariable UUID id
+            @PathVariable Long id
     ) {
         return mediaService.getMediaById(id);
     }
@@ -79,8 +88,8 @@ public class MediaController {
     // UPDATE
     @PutMapping("/{id}")
     public MediaResponse updateMedia(
-            @PathVariable UUID id,
-            @RequestBody MediaRequest request
+            @PathVariable Long id,
+            @Valid @RequestBody MediaRequest request
     ) {
         return mediaService.updateMediaById(id, request);
     }
@@ -89,7 +98,7 @@ public class MediaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
     public void deleteMedia(
-            @PathVariable UUID id
+            @PathVariable Long id
     ) {
         mediaService.deleteMediaById(id);
     }

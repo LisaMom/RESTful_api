@@ -48,6 +48,14 @@ public class MediaServiceImpl implements MediaService {
             "image/bmp"
     );
 
+    // Create media record
+    @Override
+    public MediaResponse createMedia(MediaRequest request) {
+        Media media = mediaMapper.fromRequest(request);
+        Media savedMedia = mediaRepository.save(media);
+        return mediaMapper.toResponse(savedMedia);
+    }
+
     // Get media by filename
     @Override
     public MediaResponse getMediaByName(String name) {
@@ -71,12 +79,12 @@ public class MediaServiceImpl implements MediaService {
 
     // Get media by ID
     @Override
-    public MediaResponse getMediaById(UUID id) {
+    public MediaResponse getMediaById(Long id) {
 
         Media media = mediaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Media not found"
+                        "Media not found with id: " + id
                 ));
 
         return mediaMapper.toResponse(media);
@@ -148,20 +156,17 @@ public class MediaServiceImpl implements MediaService {
     // Update media metadata
     @Override
     public MediaResponse updateMediaById(
-            UUID id,
+            Long id,
             MediaRequest request
     ) {
 
         Media media = mediaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Media not found"
+                        "Media not found with id: " + id
                 ));
 
-        media.setFileName(request.fileName());
-        media.setContentType(request.contentType());
-        media.setSize(request.size());
-        media.setUrl(request.url());
+        mediaMapper.updateMediaFromRequest(request, media);
 
         Media updatedMedia = mediaRepository.save(media);
 
@@ -170,23 +175,26 @@ public class MediaServiceImpl implements MediaService {
 
     // Delete media
     @Override
-    public void deleteMediaById(UUID id) {
+    public void deleteMediaById(Long id) {
 
         Media media = mediaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Media not found"
+                        "Media not found with id: " + id
                 ));
 
         try {
 
-            Path target = getUploadPath()
-                    .resolve(media.getFileName())
-                    .normalize();
+            if (StringUtils.hasText(media.getFileName())) {
+                Path uploadPath = getUploadPath();
+                Path target = uploadPath
+                        .resolve(media.getFileName())
+                        .normalize();
 
-            // Delete physical file
-            if (target.startsWith(getUploadPath())) {
-                Files.deleteIfExists(target);
+                // Delete physical file if it exists inside uploadPath
+                if (target.startsWith(uploadPath)) {
+                    Files.deleteIfExists(target);
+                }
             }
 
             // Delete database record
